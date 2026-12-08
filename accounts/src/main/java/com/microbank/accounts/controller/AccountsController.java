@@ -3,7 +3,6 @@ package com.microbank.accounts.controller;
 import com.microbank.accounts.dto.AccountBranchUpdateDto;
 import com.microbank.accounts.dto.AccountCreateRequestDto;
 import com.microbank.accounts.dto.AccountResponseDto;
-import com.microbank.accounts.entity.Account;
 import com.microbank.accounts.service.IAccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

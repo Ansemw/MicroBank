@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Random;
+import java.math.BigDecimal;
 
 @Service
 @Transactional(readOnly = true)
@@ -29,13 +29,10 @@ public class LoanServiceImpl implements ILoanService {
 
         if (loanRepository.findByMobileNumber(loanCreateRequestDto.mobileNumber()).isPresent())
             throw new AlreadyExistsException("Loan with mobile number already exists");
+        if (loanRepository.existsByLoanNumber(loanCreateRequestDto.loanNumber()))
+            throw new AlreadyExistsException("Loan with loan number already exists");
         Loan inputLoan = MappingUtil.toLoanEntity(loanCreateRequestDto);
-        long randomLoanNum;
-        do {
-            randomLoanNum = 1000000000L + new Random().nextInt(900000000);
-        } while (loanRepository.existsByLoanNumber(Long.toString(randomLoanNum)));
-        inputLoan.setLoanNumber(Long.toString(randomLoanNum));
-        inputLoan.setAmountPaid(0);
+        inputLoan.setAmountPaid(BigDecimal.ZERO);
         inputLoan.setOutstandingAmount(inputLoan.getTotalLoan());
         Loan savedLoan = loanRepository.save(inputLoan);
         return MappingUtil.toLoanDto(savedLoan);
@@ -51,12 +48,12 @@ public class LoanServiceImpl implements ILoanService {
     public LoanDto updateLoan(LoanUpdateRequestDto loanUpdateRequestDto, String mobileNumber) {
 
         Loan existingLoan = findLoan(mobileNumber);
-        if (loanUpdateRequestDto.amountPaid() > loanUpdateRequestDto.totalLoan())
+        if (loanUpdateRequestDto.amountPaid().compareTo(loanUpdateRequestDto.totalLoan()) > 0)
             throw new InvalidRequestException("Amount paid cannot exceed total loan");
         existingLoan.setLoanType(loanUpdateRequestDto.loanType());
         existingLoan.setTotalLoan(loanUpdateRequestDto.totalLoan());
         existingLoan.setAmountPaid(loanUpdateRequestDto.amountPaid());
-        existingLoan.setOutstandingAmount(loanUpdateRequestDto.totalLoan() - loanUpdateRequestDto.amountPaid());
+        existingLoan.setOutstandingAmount(existingLoan.getTotalLoan().subtract(loanUpdateRequestDto.amountPaid()));
         Loan updatedLoan = loanRepository.save(existingLoan);
         return MappingUtil.toLoanDto(updatedLoan);
     }

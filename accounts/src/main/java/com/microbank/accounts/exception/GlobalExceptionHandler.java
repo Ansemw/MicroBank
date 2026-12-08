@@ -4,12 +4,15 @@ import com.microbank.accounts.dto.ErrorResponseDto;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -69,6 +72,23 @@ public class GlobalExceptionHandler {
                 , LocalDateTime.now());
         return ResponseEntity.badRequest().body(errorResponseDto);
     }
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class,
+            HttpMessageNotReadableException.class})
+    public ResponseEntity<ErrorResponseDto> handleBadRequestException(Exception exception, WebRequest webRequest)  {
+
+        // parser and conversion messages expose internals, so they are replaced
+        String message = switch (exception) {
+            case MethodArgumentTypeMismatchException mismatch -> "Invalid value for parameter: " + mismatch.getName();
+            case HttpMessageNotReadableException unreadable -> "Request body is missing or malformed";
+            default -> exception.getMessage();
+        };
+        ErrorResponseDto errorResponseDto=new ErrorResponseDto(webRequest.getDescription(false)
+                , HttpStatus.BAD_REQUEST
+                , message
+                , LocalDateTime.now());
+        return ResponseEntity.badRequest().body(errorResponseDto);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDto> handleException(Exception exception,
                                                                          WebRequest webRequest) {

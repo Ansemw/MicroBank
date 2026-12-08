@@ -1,5 +1,7 @@
 package com.microbank.loans.entity;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,12 +27,12 @@ public class Loan extends BaseEntity {
     @Column(name = "loan_type")
     private String loanType;
 
-    @Column(name = "total_loan")
-    private int totalLoan;
+    @Column(name = "total_loan", precision = 19, scale = 2)
+    private BigDecimal totalLoan;
 
-    @Column(name = "amount_paid")
-    private int amountPaid;
+    @Column(name = "amount_paid", precision = 19, scale = 2)
+    private BigDecimal amountPaid;
 
-    @Column(name = "outstanding_amount")
-    private int outstandingAmount;
+    @Column(name = "outstanding_amount", precision = 19, scale = 2)
+    private BigDecimal outstandingAmount;
 }

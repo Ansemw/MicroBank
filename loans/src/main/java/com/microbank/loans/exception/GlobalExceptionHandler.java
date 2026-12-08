@@ -4,6 +4,7 @@ import com.microbank.loans.dto.ErrorResponseDto;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -11,7 +12,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import tools.jackson.databind.exc.MismatchedInputException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -76,6 +79,22 @@ public class GlobalExceptionHandler {
         ErrorResponseDto errorResponseDto=new ErrorResponseDto(webRequest.getDescription(false)
                 , HttpStatus.BAD_REQUEST
                 , exception.getMessage()
+                , LocalDateTime.now());
+        return ResponseEntity.badRequest().body(errorResponseDto);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Object> handleUnreadableMessageException(HttpMessageNotReadableException exception, WebRequest webRequest)  {
+
+        // a non-numeric value for a number field is reported like other field validation errors
+        if (exception.getCause() instanceof MismatchedInputException mismatch
+                && mismatch.getTargetType() == BigDecimal.class && !mismatch.getPath().isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of(mismatch.getPath().getLast().getPropertyName(), mismatch.getOriginalMessage()));
+        }
+        ErrorResponseDto errorResponseDto=new ErrorResponseDto(webRequest.getDescription(false)
+                , HttpStatus.BAD_REQUEST
+                , "Request body is missing or malformed"
                 , LocalDateTime.now());
         return ResponseEntity.badRequest().body(errorResponseDto);
     }

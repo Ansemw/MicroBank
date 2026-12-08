@@ -1,5 +1,7 @@
 package com.microbank.cards.entity;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,13 +27,13 @@ public class Card extends BaseEntity {
     @Column(name = "card_type")
     private String cardType;
 
-    @Column(name = "total_limit")
-    private int totalLimit;
+    @Column(name = "total_limit", precision = 19, scale = 2)
+    private BigDecimal totalLimit;
 
-    @Column(name = "amount_used")
-    private int amountUsed;
+    @Column(name = "amount_used", precision = 19, scale = 2)
+    private BigDecimal amountUsed;
 
-    @Column(name = "available_amount")
-    private int availableAmount;
+    @Column(name = "available_amount", precision = 19, scale = 2)
+    private BigDecimal availableAmount;
 
 }

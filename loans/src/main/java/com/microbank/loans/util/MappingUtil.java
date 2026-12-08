@@ -23,13 +23,14 @@ public final class MappingUtil {
         );
     }
 
-    // loanNumber, amountPaid and outstandingAmount are not client input, so the caller must set them
+    // amountPaid and outstandingAmount are not client input, so the caller must set them
     public static Loan toLoanEntity(LoanCreateRequestDto loanCreateRequestDto) {
         if (loanCreateRequestDto == null) {
             return null;
         }
         Loan loan = new Loan();
         loan.setMobileNumber(loanCreateRequestDto.mobileNumber());
+        loan.setLoanNumber(loanCreateRequestDto.loanNumber());
         loan.setLoanType(loanCreateRequestDto.loanType());
         loan.setTotalLoan(loanCreateRequestDto.totalLoan());
         return loan;

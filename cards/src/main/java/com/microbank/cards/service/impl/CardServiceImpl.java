@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -33,7 +35,7 @@ public class CardServiceImpl implements ICardService {
         // random 16-digit number; the unique constraint on card_number guards against a collision
         long cardNumber = ThreadLocalRandom.current().nextLong(1_000_000_000_000_000L, 10_000_000_000_000_000L);
         inputCard.setCardNumber(Long.toString(cardNumber));
-        inputCard.setAmountUsed(0);
+        inputCard.setAmountUsed(BigDecimal.ZERO);
         inputCard.setAvailableAmount(inputCard.getTotalLimit());
         Card savedCard = cardRepository.save(inputCard);
         return MappingUtil.toCardDto(savedCard);
@@ -49,12 +51,12 @@ public class CardServiceImpl implements ICardService {
     public CardDto updateCard(CardUpdateRequestDto cardUpdateRequestDto, String mobileNumber) {
 
         Card existingCard = findCard(mobileNumber);
-        if (cardUpdateRequestDto.amountUsed() > cardUpdateRequestDto.totalLimit())
+        if (cardUpdateRequestDto.amountUsed().compareTo(cardUpdateRequestDto.totalLimit()) > 0)
             throw new InvalidRequestException("Amount used cannot exceed total limit");
         existingCard.setCardType(cardUpdateRequestDto.cardType());
         existingCard.setTotalLimit(cardUpdateRequestDto.totalLimit());
         existingCard.setAmountUsed(cardUpdateRequestDto.amountUsed());
-        existingCard.setAvailableAmount(cardUpdateRequestDto.totalLimit() - cardUpdateRequestDto.amountUsed());
+        existingCard.setAvailableAmount(existingCard.getTotalLimit().subtract(cardUpdateRequestDto.amountUsed()));
         Card updatedCard = cardRepository.save(existingCard);
         return MappingUtil.toCardDto(updatedCard);
     }

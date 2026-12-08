@@ -39,6 +39,12 @@ public class CustomerServiceImpl implements ICustomerService {
 
        Customer existingCustomer = customerRepository.findById(id)
                .orElseThrow(() -> new ResourceNotFoundException("customerId", id.toString()));
+        if(customerRepository.findByEmail(customerDto.email())
+                .filter(other -> !other.getCustomerId().equals(id)).isPresent())
+            throw new AlreadyExistsException("Customer with email already exists");
+        if(customerRepository.findByMobileNumber(customerDto.mobileNumber())
+                .filter(other -> !other.getCustomerId().equals(id)).isPresent())
+            throw new AlreadyExistsException("Customer with mobile number already exists");
         existingCustomer.setEmail(customerDto.email());
         existingCustomer.setName(customerDto.name());
         existingCustomer.setMobileNumber(customerDto.mobileNumber());
@@ -57,7 +63,7 @@ public class CustomerServiceImpl implements ICustomerService {
     @Override
     public CustomerDto getCustomerByMobileNumber(String mobileNumber) {
         Customer customer = customerRepository.findByMobileNumber(mobileNumber)
-                .orElseThrow(()-> new ResourceNotFoundException("mobile Number", mobileNumber));
+                .orElseThrow(()-> new ResourceNotFoundException("mobileNumber", mobileNumber));
         return MappingUtil.toCustomerDto(customer);
     }
 
@@ -75,7 +81,7 @@ public class CustomerServiceImpl implements ICustomerService {
     public void deleteByMobileNumber(String mobileNumber) {
 
         Customer deletedCustomer = customerRepository.findByMobileNumber(mobileNumber)
-                .orElseThrow(()-> new ResourceNotFoundException("mobile Number", mobileNumber));
+                .orElseThrow(()-> new ResourceNotFoundException("mobileNumber", mobileNumber));
         customerRepository.deleteById(deletedCustomer.getCustomerId());
 
     }
