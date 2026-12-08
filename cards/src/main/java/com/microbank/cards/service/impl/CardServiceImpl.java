@@ -56,7 +56,7 @@ public class CardServiceImpl implements ICardService {
         existingCard.setCardType(cardUpdateRequestDto.cardType());
         existingCard.setTotalLimit(cardUpdateRequestDto.totalLimit());
         existingCard.setAmountUsed(cardUpdateRequestDto.amountUsed());
-        existingCard.setAvailableAmount(existingCard.getTotalLimit().subtract(cardUpdateRequestDto.amountUsed()));
+        existingCard.setAvailableAmount(existingCard.getAvailableAmount().subtract(cardUpdateRequestDto.amountUsed()));
         Card updatedCard = cardRepository.save(existingCard);
         return MappingUtil.toCardDto(updatedCard);
     }

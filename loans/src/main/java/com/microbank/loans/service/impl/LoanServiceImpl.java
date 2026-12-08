@@ -53,7 +53,7 @@ public class LoanServiceImpl implements ILoanService {
         existingLoan.setLoanType(loanUpdateRequestDto.loanType());
         existingLoan.setTotalLoan(loanUpdateRequestDto.totalLoan());
         existingLoan.setAmountPaid(loanUpdateRequestDto.amountPaid());
-        existingLoan.setOutstandingAmount(existingLoan.getTotalLoan().subtract(loanUpdateRequestDto.amountPaid()));
+        existingLoan.setOutstandingAmount(existingLoan.getOutstandingAmount().subtract(loanUpdateRequestDto.amountPaid()));
         Loan updatedLoan = loanRepository.save(existingLoan);
         return MappingUtil.toLoanDto(updatedLoan);
     }
